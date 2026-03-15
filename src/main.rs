@@ -12,21 +12,21 @@ struct V3D(f32, f32, f32);
 //  `V3D: std::ops::Mul<i32>`
 //  `f32: std::ops::Mul<V3D>`
 
-impl Add<V3D> for V3D {
+impl Add<&V3D> for &V3D {
     type Output = V3D;
-    fn add(self, rhs: V3D) -> Self {
+    fn add(self, rhs: &V3D) -> V3D {
         V3D(self.0 + rhs.0, self.1 + rhs.1, self.2 + rhs.2)
     }
 }
 
-impl Sub<V3D> for V3D {
+impl Sub<&V3D> for &V3D {
     type Output = V3D;
-    fn sub(self, rhs: V3D) -> Self {
+    fn sub(self, rhs: &V3D) -> V3D {
         V3D(self.0 - rhs.0, self.1 - rhs.1, self.2 - rhs.2)
     }
 }
 
-impl Mul<i32> for V3D {
+impl Mul<i32> for &V3D {
     type Output = V3D;
     fn mul(self, rhs: i32) -> V3D {
         let rhs = rhs as f32;
@@ -34,7 +34,7 @@ impl Mul<i32> for V3D {
     }
 }
 
-impl Div<i32> for V3D {
+impl Div<i32> for &V3D {
     type Output = V3D;
     fn div(self, rhs: i32) -> V3D {
         let rhs = rhs as f32;
@@ -42,9 +42,9 @@ impl Div<i32> for V3D {
     }
 }
 
-impl Mul<V3D> for f32 {
+impl Mul<&V3D> for f32 {
     type Output = V3D;
-    fn mul(self, rhs: V3D) -> V3D {
+    fn mul(self, rhs: &V3D) -> V3D {
         V3D(rhs.0 * self, rhs.1 * self, rhs.2 * self)
     }
 }
@@ -67,7 +67,7 @@ fn main() {
         let output = regulator
             .output(position, setpoint, delta)
             .unwrap_or_default();
-        position = position + gvec * (delta * delta) + output;
+        position = &(&position + &(&gvec * (delta * delta))) + &output;
         println!("Position {:?}: input {:?}", position, output);
         let duration = start.elapsed();
         println!("Delta: {:?}", duration);
